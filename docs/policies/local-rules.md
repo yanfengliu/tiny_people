@@ -26,7 +26,7 @@ Positive and negative input checks collect adequate observations before assertin
 
 The integration owner owns the plan and acceptance for each assignment. `docs/work/2_docs-and-pages/plan.md` records the documentation and GitHub Pages work. `docs/work/1_controller-life-expansion/plan.md` preserves the accepted expansion and `docs/work/0_procedural-people-world/plan.md` preserves the accepted baseline. Keep those historical plans and reviews intact; reserve a new work ID for later assignments. An implementer owns its assigned changes and scoped verification, without creating a competing plan.
 
-Commit verified changes early and often. One Git delivery owner prepares changes in an isolated worktree, merges the verified branch into main in the original checkout, and handles authorized publication to the configured intended remote. Remove the worktree after its accepted work and retained evidence are integrated. Use normal safe pushes; do not force-push or discard remote work.
+One Git delivery owner verifies changes in the primary checkout, commits on `main` and pushes to the intended remote. Never force-push or discard remote work.
 
 The README is for people visiting the project (user direction, 2026-09-28). Keep it concise, with a prominent live-site link, a short description, screenshots and practical controls. Keep agent instructions, check commands, implementation details and source maps in `AGENTS.md` or the docs it links, such as `docs/policies/maintenance.md` (owner, 2026-10-29). Publish the browser app through GitHub Pages at `https://yanfengliu.github.io/tiny_people/`; do not replace the scene with documentation or expose task artifacts in the deployment.
 
