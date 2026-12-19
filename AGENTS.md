@@ -4,7 +4,7 @@
 
 A browser miniature with a scene menu: 26 tiny residents live in a charcoal-and-coral Joy-Con-style controller, while another neighborhood lives on and inside a tall printer. Visitors orbit, zoom and pan with shared controls; there is no game economy or objective system. Stack: Vite, TypeScript and Three.js, with every piece of production geometry, lettering and material defined in `src/`; Node 24.12.0 is pinned in `.nvmrc` and dependencies are pinned exactly through `.npmrc`. Desktop and mobile touch exploration are supported. A broad mobile redesign, runtime network service, external font, model download or raster reference in production visuals is out of scope.
 
-Accepted touch-zoom work: `docs/work/4_pinch-zoom/plan.md`. Accepted physical-control work: `docs/work/3_pressable-controls/plan.md`. Accepted documentation and publication: `docs/work/2_docs-and-pages/plan.md`. Accepted controller expansion and phases 8–11: `docs/work/1_controller-life-expansion/plan.md`. Accepted baseline and historical phases 1–7: `docs/work/0_procedural-people-world/plan.md`. The repo's own rules, including the colour reference and coordinate frame: [docs/policies/local-rules.md](docs/policies/local-rules.md). Defects the gates missed, with the check that now covers each: `docs/learning/defect-register.md`. How the app behaves and keeps its state, how the checks observe it, and where each part lives in `src/`: [docs/policies/maintenance.md](docs/policies/maintenance.md).
+Accepted touch-zoom work: `docs/work/4_pinch-zoom/plan.md`. Accepted physical-control work: `docs/work/3_pressable-controls/plan.md`. Accepted documentation and publication: `docs/work/2_docs-and-pages/plan.md`. Accepted controller expansion and phases 8–11: `docs/work/1_controller-life-expansion/plan.md`. Accepted baseline and historical phases 1–7: `docs/work/0_procedural-people-world/plan.md`. The repo's own rules, including the colour reference and coordinate frame: [docs/policies/local-rules.md](docs/policies/local-rules.md). Defects the gates missed, with the check that now covers each: `docs/learning/defect-register.md`.
 
 <!-- FLEET-CANON:BEGIN sha=870b9c6be9bd generated from ../fleet/FLEET.md by `npm run sync-canon` — do not edit inside this block; this repo's own rules go in docs/policies/local-rules.md -->
 ## Fleet constitution
@@ -52,50 +52,28 @@ The designated coordinator reads `../fleet/docs/skills/coordinator.md` before pl
 
 ## Gates
 
-Node 24.12.0 (`.nvmrc`): a version mismatch is not a code failure. On a tree that touches code, before it is handed back or lands:
-
-Run Vite-based gates sequentially within one checkout so their dependency-cache writes cannot race. Physical-control acceptance is in `docs/work/3_pressable-controls/plan.md`. Accepted application checks and their bounds remain in `docs/work/1_controller-life-expansion/plan.md`; documentation and Pages acceptance is in `docs/work/2_docs-and-pages/plan.md`. How the checks observe the app and what bounds their samples: [docs/policies/maintenance.md](docs/policies/maintenance.md#verification-details). Each line below is a gate and what it checks; the rest of each line, its controls and its bounds, is under [Gate details](docs/policies/maintenance.md#gate-details).
+Node 24.12.0 (`.nvmrc`): a version mismatch is not a code failure. Run Vite-based gates sequentially within one checkout so their dependency-cache writes cannot race.
 
 - `npm run typecheck` — `tsc --noEmit`.
-- `npm run build` — typecheck, then the Vite production build into ignored `dist/`.
-- `npm run audit` — `npm audit --audit-level=moderate`; a dependency change re-runs it.
-- `node scripts/check-process-ownership.mjs` — both pure JavaScript and PowerShell descendant predicates: exact live-parent identity, UTC birth and task-root bounds, plus executed older-child, absent-parent and reused-PID controls.
-- `npm run check:routes` — all seven routes against the static geometry: footprints, stationary placements and 240 seconds of actor-pair separation.
-- `npm run check:plants` — actual plant meshes across variant seeds 0–4 at two scales, including closed leaf/pot edges, finite attributes, shared materials and soil/root contact with a raised-root negative control.
-- `npm run check:residents` — shoe soles on slopes, seated clearance and instancing capacity, with its own positive control.
-- `npm run check:social-state` — all 26 stable IDs, deterministic 30 Hz state/history, reciprocal reservations and prop ownership over 240 seconds, plus actual blocked-approach retreat and executed old-order controls for both garden pairs.
-- `npm run check:social-time` — actual community/model reset and tick counts at both sides of nanosecond rounding, equal-time pause, backward/explicit seek, restore and partitions; restoring the raw-time comparison must reproduce and reject repeated replay.
-- `npm run check:social-events` — direct mechanism-to-social delivery, real-source/travel filtering, restore exclusion and 100 frozen rail cycles beyond the diagnostic event ring.
-- `npm run check:social-approaches` — all five immutable supported approaches and 166 added footprints, with actual counter/roof/support controls; the seven legacy routes retain their separate coverage.
-- `npm run check:social-contact` — actual emitted hand, lip, prop and obstacle geometry plus a 240-second model timeline; garden order covers all completed cycles, while detailed gardening geometry samples the first completed cycle of each pair.
-- `npm run check:buttons` — physical X/Y/A/B placement, stroke/counter geometry and face contact, with swapped, floating, inverted and missing-mark negative controls.
-- `npm run check:physical-controls` — six button groups, press/tap/rebound/reset state, cap/mark contact and surroundings; 400 joystick tilt poses across five lift heights, with actual socket/scenery triangles and route/resident bounds.
-- `npm run check:physical-input` — real headless desktop pointer/keyboard controls, six buttons, joystick screen directions from three views, sticky drag arbitration, cancellation, occlusion, reduced motion and hookless production pixels; run after building.
-- `npm run check:touch-input` — trusted Chromium touch input at 390x844 and 844x390, two-finger camera zoom across scene/physical parts, page scale, bounds, both finger-release orders, interruption recovery, stationary two-touch click suppression and hookless production pixels; run after building with installed Chrome.
-- `npm run check:mechanism-state` — deterministic state/events across frame partitions, reversal and blocked cancellation, reduced motion and validated history restoration.
-- `node scripts/mechanism-performance.mjs --check` — synchronous CPU update/render-submission budgets over 150/600 completed frames, exact violation controls, cadence changes and missing/stale/overlapping-record rejection.
-- `npm run check:mechanisms` — actual emitted full-sweep geometry for all three mechanisms, including 33 travel/support samples, eight combined endpoints, 12 activity times and intermediate-only obstruction controls.
-- `npm run check:mechanism-input` — regenerates source-bound triangle fixtures, then checks real surface picking, input/lifecycle contracts, 100 rail resource cycles and 150/600-frame CPU-work samples with distributed real input in installed Chrome; run after building with `PLAYWRIGHT_CHANNEL=chrome` and the executable override unset.
-- `npm run check:browser` and `npm run check:exploration` — headless Playwright runs driving real desktop drag, wheel and keyboard input; they need Chromium (`npx playwright install chromium`) and write their captures and SHA-256 manifests under ignored `output/`.
-- `npm run check:scenes` — all seventeen required groups must run.
-- `npm run check:printer-life` — actual emitted resident and prop geometry across a bounded deterministic timeline, supported feet, seated and notebook/table contact, hand/prop contact, social pairs, watering soil and fixed-geometry clearance, with executed negative controls.
-- `npm run check:printer-parts` — actual emitted scanner, drawer and paper travel against fixed scenery and supported walking areas, plus combined endpoints and executed obstruction controls.
-- The browser gates run mandatory CPU proofs for their adaptive observations, runtime frame clamp and work recorder.
+- `npm run build` — typecheck, then Vite production build into ignored `dist/`.
+- `npm run audit` — `npm audit --audit-level=moderate` (re-run on dependency changes).
+- `node scripts/check-repo-hygiene.mjs` — verifies `docs/references/{nintendo,printer}.png` SHA-256 hashes against `docs/references/README.md` and zero tracked files under `output/` or `dist/`.
+- Domain, geometry, performance, and Playwright browser checks live in `package.json` (`check:*`) and `scripts/` (see each script header for bounds and negative controls; browser/touch/input gates run after `npm run build`, with `check:touch-input` and `check:mechanism-input` using installed Chrome).
 
 ## Invariants & boundaries
 
-- The user authorized committing `docs/references/nintendo.png` and `docs/references/printer.png` as design references. Production visuals remain reproducible from source alone and do not load either image.
-- Task-run evidence lives only under ignored `output/`, `dist/` and `.npm/`.
+- The user authorized committing `docs/references/nintendo.png` and `docs/references/printer.png` as design references (hashes enforced by `scripts/check-repo-hygiene.mjs`). Production visuals remain reproducible from source alone and do not load either image.
+- Task-run evidence lives only under ignored `output/`, `dist/` and `.npm/` (zero tracked files under `output/`/`dist/` enforced by `scripts/check-repo-hygiene.mjs`).
 - Development-only scene inspection hooks are omitted from the production build.
 - Each check script owns the browser and local server it starts and closes both in `finally`.
 
 ## Conventions
 
-Scene code lives in `src/scene/` — controller shell, geometry helpers, materials, environment, residents, community and the physical audit — and the checks live in `scripts/`. Record behaviour changes in `docs/devlog/summary.md`.
+Scene code lives in `src/scene/` — controller shell, geometry helpers, materials, environment, residents, community and the physical audit — and the checks live in `scripts/`.
 
 ## Documentation and publication
 
-The README is for people visiting the project. Keep its live link, short introduction, screenshots, controls and optional local setup easy to scan. Agent instructions, verification procedures, model internals and source maps belong here or in the docs linked from here, such as `docs/policies/maintenance.md`. Keep historical plans and reviews intact; record new work in its own `docs/work/<id>_<theme>/` folder.
+The README is for people visiting the project. Keep its live link, short introduction, screenshots, controls and optional local setup easy to scan. Agent instructions and repo rules belong here or in `docs/policies/local-rules.md`. Keep historical plans and reviews intact; record new work in its own `docs/work/<id>_<theme>/` folder.
 
 The public app is served at `https://yanfengliu.github.io/tiny_people/`. `.github/workflows/pages.yml` builds pushes to `main` and manual runs on `main`, then deploys only `dist/` through the `github-pages` environment. GitHub Pages must use GitHub Actions as its build source. The build uses `.nvmrc`, `npm ci` and `npm run build -- --base=/tiny_people/`; preserve this project-path base when reproducing or changing deployment. Default local development still serves at `/`. Keep third-party actions pinned to reviewed full commit SHAs, and keep Pages and OIDC write permissions in the deployment job.
 

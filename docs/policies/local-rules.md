@@ -1,6 +1,6 @@
 # Local rules
 
-Repo-specific product and verification rules alongside `AGENTS.md` canon. Dates, hashes and directive history live in [local-rules-evidence.md](local-rules-evidence.md).
+Repo-specific product and verification rules alongside `AGENTS.md` canon.
 
 ## Visual references and assets
 
