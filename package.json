@@ -41,6 +41,6 @@
     "@types/three": "0.185.4",
     "playwright": "1.63.0",
     "typescript": "7.0.2",
-    "vite": "8.2.2"
+    "vite": "8.4.4"
   }
 }
