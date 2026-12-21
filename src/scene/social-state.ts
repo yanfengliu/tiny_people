@@ -1,4 +1,5 @@
 import type { SocialActivity, SocialActorFrame, SocialClip, SocialFrame, SocialHistory, SocialLayout, SocialOpening, SocialOpportunity, SocialPath, SocialPoint, SocialPropFrame, SocialTraits } from './social-types';
+import { closestApproachTime } from '../simu/contact.ts';
 
 const HZ = 30, STEP = 1 / HZ, SEPARATION = .21;
 const activities: SocialActivity[] = ['walk', 'rest', 'read', 'greet', 'cafe', 'garden', 'observe'];
@@ -193,7 +194,7 @@ export function createSocialState(inputLayout: SocialLayout) {
     const minY = Math.min(a.y - b.y, endA.y - endB.y), maxY = Math.max(a.y - b.y, endA.y - endB.y);
     if (minY >= .3 || maxY <= -.3) return true;
     const x = a.x - b.x, z = a.z - b.z, dx = endA.x - a.x - endB.x + b.x, dz = endA.z - a.z - endB.z + b.z;
-    const t = dx * dx + dz * dz > 1e-20 ? Math.max(0, Math.min(1, -(x * dx + z * dz) / (dx * dx + dz * dz))) : 0;
+    const t = closestApproachTime(x, z, dx, dz, 1, 1e-20);
     return Math.hypot(x + dx * t, z + dz * t) >= SEPARATION - 1e-8;
   }
   function move() {

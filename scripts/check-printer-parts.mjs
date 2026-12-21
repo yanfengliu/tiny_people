@@ -14,13 +14,14 @@
 // 401 wall-contact samples and .025-spaced walking footprints on the shared course. This is geometry
 // support coverage, not a certificate for animated bodies; printer-life owns that separate bound.
 import assert from 'node:assert/strict';
+import { relocateClearance } from './clearance-fixture.mjs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { createServer } from 'vite';
 
 const output = 'output/printer-parts';
-const paths = ['src/main.ts', 'src/scene/printer.ts', 'src/scene/printer-geometry.ts', 'src/scene/printer-garden.ts', 'src/scene/printer-access.ts', 'src/scene/printer-travel.ts', 'src/scene/printer-paper.ts', 'src/scene/printer-life.ts', 'src/scene/printer-transit.ts', 'src/scene/residents.ts', 'src/scene/plants.ts', 'src/scene/materials.ts', 'src/scene/mechanism-state.ts', 'src/scene/mechanism-clearance.ts', 'src/scene/physical-audit.ts', 'scripts/check-printer-parts.mjs'];
+const paths = ['src/main.ts', 'src/simu/render.ts', 'src/simu/contact.ts', 'src/simu/steps.ts', 'scripts/clearance-fixture.mjs', 'src/scene/printer.ts', 'src/scene/printer-geometry.ts', 'src/scene/printer-garden.ts', 'src/scene/printer-access.ts', 'src/scene/printer-travel.ts', 'src/scene/printer-paper.ts', 'src/scene/printer-life.ts', 'src/scene/printer-transit.ts', 'src/scene/residents.ts', 'src/scene/plants.ts', 'src/scene/materials.ts', 'src/scene/mechanism-state.ts', 'src/scene/mechanism-clearance.ts', 'src/scene/physical-audit.ts', 'scripts/check-printer-parts.mjs'];
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const report = { pass: false, bounds: { uniformPoses: 65, promenadeFloors: [3.5, 5.0, 6.5], roofFloor: 9.0, referenceMap: 'docs/work/5_printer-neighborhood/station-contract.md' }, negativeControls: [], contacts: [] };
 const geometries = new Set(), materials = new Set();
@@ -570,8 +571,7 @@ try {
   vite = await createServer({ cacheDir: output + '/vite-cache', server: { host: '127.0.0.1', port: 0 } });
   const { createPrinterWorld } = await vite.ssrLoadModule('/src/scene/printer.ts');
   ({ intersectsMeshVolume } = await vite.ssrLoadModule('/src/scene/physical-audit.ts'));
-  const checkerSource = (await readFile('src/scene/mechanism-clearance.ts', 'utf8'))
-    .replace("from './mechanism-types'", "from '/src/scene/mechanism-types'")
+  const checkerSource = relocateClearance(await readFile('src/scene/mechanism-clearance.ts', 'utf8'), output)
     .replace('witness: (point: THREE.Vector3, reason: string) => void) {', 'witness: (point: THREE.Vector3, reason: string) => void, openA = false, openB = false) {')
     .replace('return enclosed(at, a, bt, b) || enclosed(bt, b, at, a);', 'return (!openB && enclosed(at, a, bt, b)) || (!openA && enclosed(bt, b, at, a));') + '\nexport { meshesNear };\n';
   assert.ok(checkerSource.includes('openA = false, openB = false') && checkerSource.includes('!openA && enclosed(bt'), 'The open-sheet instrument must retain both closed-solid and exact surface tests.');

@@ -4,6 +4,7 @@
 // Route-cache proof: unchanged exact triangle checker versus its uncached branch; two distinct
 // route volumes, 100 warm repetitions, live resident entry/exit, witness mutation and bad-cache controls.
 import assert from 'node:assert/strict';
+import { relocateClearance } from './clearance-fixture.mjs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import * as THREE from 'three';
@@ -11,7 +12,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createServer } from 'vite';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const sourcePaths = ['src/scene/controller.ts', 'src/scene/button-markings.ts', 'src/scene/geometry.ts', 'src/scene/materials.ts', 'src/scene/mechanism-types.ts', 'src/scene/mechanism-geometry.ts', 'src/scene/mechanism-clearance.ts', 'src/scene/community.ts', 'src/scene/physical-audit.ts', 'src/scene/residents.ts', 'src/scene/social-types.ts', 'src/scene/social-state.ts', 'src/scene/social-poses.ts', 'src/scene/plants.ts', 'package-lock.json', 'scripts/check-mechanisms.mjs'];
+const sourcePaths = ['src/scene/controller.ts', 'src/scene/button-markings.ts', 'src/scene/geometry.ts', 'src/scene/materials.ts', 'src/scene/mechanism-types.ts', 'src/scene/mechanism-geometry.ts', 'src/scene/mechanism-clearance.ts', 'src/scene/community.ts', 'src/scene/physical-audit.ts', 'src/scene/residents.ts', 'src/scene/social-types.ts', 'src/scene/social-state.ts', 'src/simu/contact.ts', 'scripts/clearance-fixture.mjs', 'src/scene/social-poses.ts', 'src/scene/plants.ts', 'package-lock.json', 'scripts/check-mechanisms.mjs'];
 const sourceHashes = Object.fromEntries(await Promise.all(sourcePaths.map(async path => [path, hash(await readFile(path))])));
 const owned = [], report = { sourceHashes };
 let vite;
@@ -29,7 +30,7 @@ async function routeCacheProof(vite) {
     return source.replace(before, after);
   };
   function instrument(source) {
-    source = source.replace("from './mechanism-types'", "from '/src/scene/mechanism-types'");
+    source = relocateClearance(source, directory);
     source = 'export const __routeCacheProof: any = { records: [], owned: [] };\n' + source;
     source = replaceOnce(source, '  const volumeRotation = new THREE.Quaternion();', `  const volumeRotation = new THREE.Quaternion();
   const proof = { routeNear: 0, residentNear: 0, routeWrites: 0, volumeMeshes: 1 };

@@ -3,14 +3,14 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import * as THREE from 'three';
 import { createServer } from 'vite';
 import { mechanismPerformanceLimits } from './mechanism-performance.mjs';
 
 const output = resolve(process.env.MECHANISM_INPUT_FIXTURE || 'output/phase8/mechanism-input-fixtures.json');
 const geometrySources = ['src/scene/controller.ts', 'src/scene/community.ts', 'src/scene/residents.ts',
-  'src/scene/social-types.ts', 'src/scene/social-state.ts', 'src/scene/social-poses.ts',
+  'src/scene/social-types.ts', 'src/scene/social-state.ts', 'src/simu/contact.ts', 'src/scene/social-poses.ts',
   'src/scene/plants.ts', 'src/scene/geometry.ts', 'src/scene/mechanism-types.ts', 'src/scene/mechanism-geometry.ts'];
 const views = {
   rail: { position: [-10, 6, 11], target: [-2.7, 1, -1] },
@@ -216,7 +216,7 @@ try {
     performance: mechanismPerformanceLimits,
     bounds: { timeSamples, residentCandidateRays: trials, sceneMeshCount: rendered.length, staticMeshCount: staticMeshes.length,
       actualRenderedGeometryOnly: true, residentRelocations: 0, invisibleProxyMeshes: 0, jitterOffsets: [[0, 0], [3, 4], [4, 2], [6, 0]] } };
-  await mkdir(resolve('output/phase8'), { recursive: true });
+  await mkdir(dirname(output), { recursive: true });
   await writeFile(output, JSON.stringify(result, null, 2));
   console.log('PASS SSR fixtures: ' + output + ' SHA-256 ' + hash(await readFile(output)));
 } finally {

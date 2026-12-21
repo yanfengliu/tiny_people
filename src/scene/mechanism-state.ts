@@ -1,3 +1,5 @@
+import { splitSteps } from '../simu/steps.ts';
+
 export type MechanismPhase = 'closed' | 'opening' | 'open' | 'closing' | 'waiting-for-clearance';
 export interface MechanismState {
   id: string;
@@ -73,9 +75,9 @@ export function createMechanismState(
     if (!Number.isFinite(seconds) || seconds < 0) throw new Error('Mechanism elapsed time must be a finite nonnegative number.');
     const priorLifeTime = lifeTime, priorRemainder = remainder;
     lifeTime = currentLifeTime;
-    remainder += seconds;
-    const count = Math.floor((remainder + 1e-10) / STEP);
-    remainder -= count * STEP;
+    const interval = splitSteps(remainder + seconds, STEP, 1e-10);
+    const count = interval.steps;
+    remainder = interval.remainder;
     // One clearance decision per rendered interval, before any substep moves an assembly.
     const permits = states.map(state => state.progress !== state.target && allowed(state));
     for (let step = 0; step < count; step++) {

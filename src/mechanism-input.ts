@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { pointerNdc, visibleInScene } from './simu/render.ts';
 import type { MechanismAssembly } from './scene/mechanism-types';
 import type { PhysicalControls } from './scene/physical-controls';
 
@@ -49,24 +50,20 @@ export function createMechanismInput(options: InputOptions) {
     mesh.material = Array.isArray(original) ? materials : materials[0];
     return { mesh, original, materials, base: materials.map(material => material instanceof THREE.MeshStandardMaterial ? { color: material.emissive.clone(), intensity: material.emissiveIntensity } : undefined) };
   });
-  function visible(mesh: THREE.Object3D) {
-    for (let object: THREE.Object3D | null = mesh; object; object = object.parent) if (!object.visible) return false;
-    return true;
-  }
   function pick(x: number, y: number) {
     const started = performance.now();
     const rect = canvas.getBoundingClientRect();
-    if (x < rect.left || y < rect.top || x > rect.right || y > rect.bottom) return undefined;
-    pointer.set((x - rect.left) / rect.width * 2 - 1, 1 - (y - rect.top) / rect.height * 2);
+    if (!rect.width || !rect.height || x < rect.left || y < rect.top || x > rect.right || y > rect.bottom) return undefined;
+    pointerNdc(pointer, rect, x, y);
     scene.updateMatrixWorld(true);
     camera.updateWorldMatrix(true, false);
     raycaster.setFromCamera(pointer, camera);
     raycaster.far = Infinity;
-    const possible = raycaster.intersectObjects(pickMeshes.filter(visible), false)[0];
+    const possible = raycaster.intersectObjects(pickMeshes.filter(visibleInScene), false)[0];
     let id: string | undefined;
     if (possible) {
       raycaster.far = possible.distance + 1e-5;
-      const nearest = raycaster.intersectObjects(rendered.filter(visible), false)[0];
+      const nearest = raycaster.intersectObjects(rendered.filter(visibleInScene), false)[0];
       if (nearest) id = membership.get(nearest.object as THREE.Mesh);
     }
     if (import.meta.env.DEV) { pickTimes.push(performance.now() - started); if (pickTimes.length > 256) pickTimes.shift(); }

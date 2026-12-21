@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 const output = 'output/social-events', hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const paths = ['src/scene/social-events.ts', 'src/scene/social-types.ts', 'src/scene/mechanism-state.ts', 'scripts/check-social-events.mjs'];
+const paths = ['src/scene/social-events.ts', 'src/scene/social-types.ts', 'src/scene/mechanism-state.ts', 'src/simu/steps.ts', 'scripts/check-social-events.mjs'];
 const sourceHashes = Object.fromEntries(await Promise.all(paths.map(async path => [path, hash(await readFile(path))])));
 const vite = await createServer({ server: { middlewareMode: true, hmr: { port: 0 } } });
 const report = { sourceHashes, cases: [], controls: [] };

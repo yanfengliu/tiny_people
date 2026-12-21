@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 const output='output/social-approaches';
-const sourcePaths=['src/scene/community.ts','src/scene/social-types.ts','src/scene/social-state.ts','src/scene/social-poses.ts','src/scene/physical-audit.ts','src/scene/controller.ts','src/scene/residents.ts','scripts/check-social-approaches.mjs'];
+const sourcePaths=['src/simu/contact.ts','src/scene/community.ts','src/scene/social-types.ts','src/scene/social-state.ts','src/scene/social-poses.ts','src/scene/physical-audit.ts','src/scene/controller.ts','src/scene/residents.ts','scripts/check-social-approaches.mjs'];
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const digests=async()=>Object.fromEntries(await Promise.all(sourcePaths.map(async path=>[path,hash(await readFile(path))])));
 const report={schema:1,controls:[]};let vite;const owned=[];

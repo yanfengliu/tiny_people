@@ -210,7 +210,7 @@ function equalRealPrint(a, b) {
 
 await mkdir(output, { recursive: true });
 try {
-  report.sourceHashes = Object.fromEntries(await Promise.all(['src/scene/printer-paper.ts', 'src/scene/printer.ts', 'src/scene/mechanism-state.ts', 'src/main.ts', 'scripts/check-printer-paper.mjs'].map(async path => [path, hash(await readFile(path))])));
+  report.sourceHashes = Object.fromEntries(await Promise.all(['src/scene/printer-paper.ts', 'src/scene/printer.ts', 'src/scene/mechanism-state.ts', 'src/simu/steps.ts', 'src/main.ts', 'src/simu/render.ts', 'scripts/check-printer-paper.mjs'].map(async path => [path, hash(await readFile(path))])));
   const paper = factory(), initial = Buffer.from(bytes(surface(paper))), originalResource = resources(paper);
   const first = bounds(paper); assert.ok(first.getSize(new THREE.Vector3()).x > 2.67 && first.max.y > 3.8 && first.min.y < .015 && first.max.z >= 7.05, 'Initial paper must preserve the full reference waterfall.');
   const initialLength = spineLength(paper); report.shapeLength = { initial: initialLength, minimumReleased: Infinity, maximumReleased: 0, samples: 65 };

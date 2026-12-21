@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 
 const output='output/phase10/social-time',runDirectory=`${output}/runs/${new Date().toISOString().replace(/[:.]/g,'-')}`;
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
-const sourcePaths=[...(await readdir('src/scene')).filter(path=>path.endsWith('.ts')).sort().map(path=>`src/scene/${path}`),'scripts/check-social-time.mjs'];
+const sourcePaths=['src/simu/contact.ts','src/simu/steps.ts',...(await readdir('src/scene')).filter(path=>path.endsWith('.ts')).sort().map(path=>`src/scene/${path}`),'scripts/check-social-time.mjs'];
 const digests=async()=>Object.fromEntries(await Promise.all(sourcePaths.map(async path=>[path,sha(await readFile(path))])));
 const report={harness:'node scripts/check-social-time.mjs',runDirectory,pass:false,variants:[],browsersLaunched:0};
 await mkdir(runDirectory,{recursive:true});

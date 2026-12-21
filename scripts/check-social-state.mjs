@@ -19,7 +19,7 @@ for (const file of ['report.json', 'layout.json']) {
   catch (error) { if (error.code !== 'ENOENT') throw error; }
 }
 try {
-  report.source = Object.fromEntries(await Promise.all(['src/scene/social-state.ts','src/scene/social-types.ts','src/scene/community.ts','scripts/check-social-state.mjs'].map(async path => [path, sha(await readFile(path))])));
+  report.source = Object.fromEntries(await Promise.all(['src/scene/social-state.ts','src/simu/contact.ts','src/scene/social-types.ts','src/scene/community.ts','scripts/check-social-state.mjs'].map(async path => [path, sha(await readFile(path))])));
   vite = await createServer({ server: { host: '127.0.0.1', port: 0 }, plugins: [{ name: 'f32-old-garden-order', enforce: 'pre', async transform(code, id) {
     if (!id.replaceAll('\\', '/').endsWith('/src/scene/social-state.ts?f32-old-order')) return;
     const line = code.split('\n').find(line => line.startsWith('  garden: '));
@@ -38,6 +38,21 @@ try {
     vite.ssrLoadModule('/src/scene/social-state.ts'), vite.ssrLoadModule('/src/scene/controller.ts'), vite.ssrLoadModule('/src/scene/community.ts')
   ]);
   const controller = createController(), community = createCommunity(controller), layout = community.socialLayout();
+  // A full crossing in one tick clears both endpoints but can still hit a neighbour.
+  for (const height of [0, .299, .3]) {
+    const residents = Array.from({ length: 26 }, (_, id) => ({
+      id, home: { x: id === 0 ? -1 : id === 1 ? 0 : 10 * id, y: id === 1 ? height : 0, z: 0 },
+      yaw: 0, seated: false, baseActivity: id === 0 ? 'walk' : 'rest', ...(id === 0 ? { route: 'cross' } : {}),
+    }));
+    const crossing = createSocialState({
+      residents, opportunities: [], openingTargets: layout.openingTargets,
+      paths: [{ id: 'cross', points: [residents[0].home, { x: 2, y: 0, z: 0 }], length: 3, speed: 60 }],
+    });
+    crossing.advanceTo(1 / 30);
+    const mover = crossing.snapshot().actors[0];
+    assert.equal(mover.point.x, height < .3 ? -1 : 1);
+    assert.equal(mover.wait?.reason, height < .3 ? 'yield:1' : undefined);
+  }
   report.layoutSha256 = sha(JSON.stringify(layout));
   await writeFile(`${output}/layout.json`, JSON.stringify(layout, null, 2));
   await writeFile(`${runDirectory}/layout.json`, JSON.stringify(layout, null, 2), { flag: 'wx' });

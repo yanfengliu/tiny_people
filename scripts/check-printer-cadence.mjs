@@ -14,7 +14,7 @@ import { promisify } from 'node:util';
 const selfPath = 'scripts/check-printer-cadence.mjs';
 const scenePath = 'scripts/check-scenes.mjs', cadencePath = 'scripts/check-mechanism-cadence.mjs';
 const statePath = 'src/scene/mechanism-state.ts';
-const sourcePaths = [selfPath, scenePath, cadencePath, statePath, 'scripts/check-mechanism-input.mjs', 'scripts/mechanism-performance.mjs'];
+const sourcePaths = [selfPath, scenePath, cadencePath, statePath, 'src/simu/steps.ts', 'scripts/check-mechanism-input.mjs', 'scripts/mechanism-performance.mjs'];
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const runFile = promisify(execFile);
 const digests = async () => Object.fromEntries(await Promise.all(sourcePaths.map(async path => [path, hash(await readFile(path))])));

@@ -3,6 +3,7 @@
 // Walk/stair poses are sampled at <=.10/.05 s, slide poses at <=.01 s. This is a sampled
 // CPU certificate, not an unlimited continuous sweep, native appearance or browser lifecycle proof.
 import assert from 'node:assert/strict';
+import { relocateClearance } from './clearance-fixture.mjs';
 import { registerHooks } from 'node:module';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -32,7 +33,7 @@ const local = (file, control) => { const url = pathToFileURL(path.resolve(file))
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const output = 'output/printer-transit';
 await mkdir(output, { recursive: true });
-const sourceFiles = ['src/scene/printer-life.ts', 'src/scene/printer-transit.ts', 'src/scene/residents.ts', 'src/scene/printer.ts', 'src/scene/printer-access.ts', 'src/scene/printer-travel.ts', 'src/scene/printer-paper.ts', 'src/scene/printer-garden.ts', 'src/scene/printer-geometry.ts', 'src/scene/mechanism-clearance.ts', 'scripts/check-printer-transit.mjs'];
+const sourceFiles = ['src/scene/printer-life.ts', 'src/scene/printer-transit.ts', 'src/scene/residents.ts', 'src/scene/printer.ts', 'src/scene/printer-access.ts', 'src/scene/printer-travel.ts', 'src/scene/printer-paper.ts', 'src/scene/printer-garden.ts', 'src/scene/printer-geometry.ts', 'src/scene/mechanism-clearance.ts', 'src/simu/contact.ts', 'scripts/clearance-fixture.mjs', 'scripts/check-printer-transit.mjs'];
 const report = { passed: false, bound: 'Three emitted resident variants over complete trips; walk/stair/slide intervals <=.10/.05/.01 seconds, all stage/cycle joins, two-course pair trace at .10 seconds. Actual fixed solids and relevant instanced garden triangles. Repeat/seek/partition tests are factory-level; native controls, GPU completion and unlimited continuous sweeps are not covered.', source: Object.fromEntries(await Promise.all(sourceFiles.map(async file => [file, sha(await readFile(file))]))), controls: [], statistics: { poses: 0, parts: 0, soles: 0, pairs: 0, gardenInstances: 0 }, failure: null };
 const began = performance.now(), ownedGeometry = new Set(), ownedMaterial = new Set();
 let life, world;
@@ -188,7 +189,7 @@ function control(name, expected, run) {
 }
 
 try {
-  const clearance = await readFile('src/scene/mechanism-clearance.ts', 'utf8');
+  const clearance = relocateClearance(await readFile('src/scene/mechanism-clearance.ts', 'utf8'), output);
   const cached = `${output}/transit-clearance.ts`; await writeFile(cached, `${clearance}\nexport { meshesNear };\n`);
   ({ meshesNear } = await local(cached));
   const { createPrinterLife } = await local('src/scene/printer-life.ts'), { createPrinterWorld } = await local('src/scene/printer.ts');

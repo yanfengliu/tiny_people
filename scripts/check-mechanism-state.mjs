@@ -15,6 +15,8 @@ try {
     for (const delta of parts) { time += delta; model.advance(delta,time); }
     return { model, applied };
   }
+  // A step taken just inside the tolerance can leave a small debt during pause.
+  assert.equal(run([2 / 120 - 1e-10, 0]).model.time(), 2 / 120);
   const regular = run(Array(240).fill(1/120)), coarse = run(Array(40).fill(.05)), irregular = run([.011,.037,.003,.249,.7,1]);
   assert.deepEqual(regular.model.snapshot(),coarse.model.snapshot());
   assert.deepEqual(regular.model.snapshot(),irregular.model.snapshot());

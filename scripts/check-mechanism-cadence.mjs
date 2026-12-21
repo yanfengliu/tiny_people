@@ -13,7 +13,7 @@ const sourcePath = 'scripts/check-mechanism-input.mjs', selfPath = 'scripts/chec
 const statePath = 'src/scene/mechanism-state.ts', output = 'output/phase10/mechanism-cadence';
 const runDirectory = `${output}/runs/${new Date().toISOString().replace(/[:.]/g, '-')}`;
 const hash = value => createHash('sha256').update(value).digest('hex');
-const digests = async () => Object.fromEntries(await Promise.all([sourcePath, selfPath, statePath].map(async path => [path, hash(await readFile(path))])));
+const digests = async () => Object.fromEntries(await Promise.all([sourcePath, selfPath, statePath, 'src/simu/steps.ts'].map(async path => [path, hash(await readFile(path))])));
 const report = { harness: `node ${selfPath}`, runDirectory, pass: false, trials: [], commandPoses: [], cancellation: [], controls: [], browsersLaunched: 0, serversLaunched: 0 };
 await mkdir(runDirectory, { recursive: true });
 const plain = value => JSON.parse(JSON.stringify(value));

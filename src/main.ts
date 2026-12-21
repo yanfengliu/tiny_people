@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { configureStage, resizeViewport } from './simu/render.ts';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createController, controllerMechanisms, controllerPhysicalControls } from './scene/controller';
 import { createCommunity } from './scene/community';
@@ -69,7 +70,10 @@ function startScene() {
   const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
   const scene = new THREE.Scene();
   releaseFailedStartup = () => releaseScene(scene, renderer);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  configureStage(renderer, {
+    pixelRatio: window.devicePixelRatio, pixelRatioCap: 2,
+    toneMapping: THREE.ACESFilmicToneMapping, exposure: .94, shadowType: THREE.PCFShadowMap,
+  });
   mount.appendChild(canvas);
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'region');
@@ -78,7 +82,7 @@ function startScene() {
 
   const listeners = new AbortController();
   const signal = listeners.signal;
-  configureEnvironment(scene, renderer);
+  configureEnvironment(scene);
   const environmentFloor = scene.children.find(object => object instanceof THREE.Mesh && object.geometry instanceof THREE.PlaneGeometry && object.material instanceof THREE.MeshStandardMaterial) as THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
   // The reference's pink ground stays flat under tone mapping; its shadow is a separate, subtle layer.
   const printerFloor = new THREE.Mesh(environmentFloor.geometry, new THREE.MeshBasicMaterial({ color: '#ff9bab', toneMapped: false, fog: false }));
@@ -410,10 +414,7 @@ function startScene() {
 
   function resize() {
     if (disposed) return;
-    const width = Math.max(1, mount.clientWidth), height = Math.max(1, mount.clientHeight);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    renderer.setSize(width, height);
+    resizeViewport(renderer, mount, true, camera);
     if (view === 'overview') resetView();
   }
 

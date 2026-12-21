@@ -4,7 +4,7 @@ import { createServer } from 'vite';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-const sourcePaths=['src/scene/community.ts','src/scene/social-types.ts','src/scene/social-state.ts','src/scene/social-poses.ts','src/scene/residents.ts','src/scene/controller.ts','src/scene/physical-audit.ts','scripts/check-routes.mjs'];
+const sourcePaths=['src/simu/contact.ts','src/scene/community.ts','src/scene/social-types.ts','src/scene/social-state.ts','src/scene/social-poses.ts','src/scene/residents.ts','src/scene/controller.ts','src/scene/physical-audit.ts','scripts/check-routes.mjs'];
 const sourceDigests=async()=>Object.fromEntries(await Promise.all(sourcePaths.map(async path=>[path,createHash('sha256').update(await readFile(path)).digest('hex')])));
 const sourceBefore=await sourceDigests();
 // Vite's SSR module channel still uses a websocket; own an ephemeral port.

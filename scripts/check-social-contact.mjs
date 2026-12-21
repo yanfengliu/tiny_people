@@ -10,7 +10,7 @@ import { createServer } from 'vite';
 
 let vite, residents, present;
 const groups = [], output = 'output/phase10/poses/f32';
-const paths = ['src/scene/residents.ts', 'src/scene/social-poses.ts', 'src/scene/social-state.ts', 'src/scene/social-types.ts', 'src/scene/community.ts', 'src/scene/controller.ts', 'src/scene/geometry.ts', 'src/scene/plants.ts', 'src/scene/materials.ts', 'src/scene/button-markings.ts', 'src/scene/mechanism-geometry.ts', 'src/scene/mechanism-types.ts', 'src/scene/physical-audit.ts', 'scripts/check-social-contact.mjs'];
+const paths = ['src/simu/contact.ts', 'src/scene/residents.ts', 'src/scene/social-poses.ts', 'src/scene/social-state.ts', 'src/scene/social-types.ts', 'src/scene/community.ts', 'src/scene/controller.ts', 'src/scene/geometry.ts', 'src/scene/plants.ts', 'src/scene/materials.ts', 'src/scene/button-markings.ts', 'src/scene/mechanism-geometry.ts', 'src/scene/mechanism-types.ts', 'src/scene/physical-audit.ts', 'scripts/check-social-contact.mjs'];
 const hashes = async () => Object.fromEntries(await Promise.all(paths.map(async path => [path, createHash('sha256').update(await readFile(path)).digest('hex')])));
 const initialHashes = await hashes();
 const modelSource = await readFile('src/scene/social-state.ts', 'utf8');

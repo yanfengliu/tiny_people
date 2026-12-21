@@ -3,6 +3,7 @@
 // housing; visible tops, socket clearance, route/resident bounds and scenery are checked.
 // This is sampled tilt clearance, not an unlimited-time or continuous-sweep certificate.
 import assert from 'node:assert/strict';
+import { relocateClearance } from './clearance-fixture.mjs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import * as THREE from 'three';
@@ -10,7 +11,7 @@ import { createServer } from 'vite';
 
 const output = 'output/physical-controls';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const paths = ['src/scene/controller.ts', 'src/scene/physical-controls.ts', 'src/scene/community.ts', 'src/scene/physical-audit.ts', 'scripts/check-physical-controls.mjs'];
+const paths = ['src/simu/contact.ts', 'scripts/clearance-fixture.mjs', 'src/scene/controller.ts', 'src/scene/physical-controls.ts', 'src/scene/community.ts', 'src/scene/physical-audit.ts', 'scripts/check-physical-controls.mjs'];
 const report = { pass: false, bounds: { liftSamples: 5, radialSamples: 5, directions: 16 }, negativeControls: [] };
 const vite = await createServer({ server: { host: '127.0.0.1', port: 0 } });
 let controller, community;
@@ -102,7 +103,7 @@ try {
   const clearancePath = 'src/scene/mechanism-clearance.ts';
   const clearanceBytes = await readFile(clearancePath);
   report.sourceHashes[clearancePath] = hash(clearanceBytes);
-  await writeFile(output + '/geometry-checker.ts', clearanceBytes.toString().replace("from './mechanism-types'", "from '/src/scene/mechanism-types'") + '\nexport { meshesNear };\n');
+  await writeFile(output + '/geometry-checker.ts', relocateClearance(clearanceBytes.toString(), output) + '\nexport { meshesNear };\n');
   const { meshesNear } = await vite.ssrLoadModule('/' + output + '/geometry-checker.ts');
   const scenery = community.physicalMeshes();
   community.update(0); community.group.updateMatrixWorld(true);

@@ -1,8 +1,6 @@
 import * as THREE from 'three';
 
-export function configureEnvironment(scene:THREE.Scene,renderer:THREE.WebGLRenderer) {
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.94;
+export function configureEnvironment(scene: THREE.Scene) {
   scene.background=new THREE.Color('#e8e8e5');scene.fog=new THREE.Fog('#e8e8e5',45,110);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshStandardMaterial({color:'#e8e8e5',roughness:1}));
   floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);

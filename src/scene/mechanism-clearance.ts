@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { axisGap } from '../simu/contact.ts';
 import type { MechanismAssembly, MechanismId } from './mechanism-types';
 
 type Footprint = { route: string; index: number; x: number; y: number; z: number; radius: number; spacing: number };
@@ -73,7 +74,9 @@ function triangleTree(geometry: THREE.BufferGeometry): TriangleTree {
 }
 
 function boxDistanceSquared(a: THREE.Box3, b: THREE.Box3) {
-  return Math.max(0, a.min.x - b.max.x, b.min.x - a.max.x) ** 2 + Math.max(0, a.min.y - b.max.y, b.min.y - a.max.y) ** 2 + Math.max(0, a.min.z - b.max.z, b.min.z - a.max.z) ** 2;
+  return axisGap(a.min.x, a.max.x, b.min.x, b.max.x) ** 2
+    + axisGap(a.min.y, a.max.y, b.min.y, b.max.y) ** 2
+    + axisGap(a.min.z, a.max.z, b.min.z, b.max.z) ** 2;
 }
 
 function segmentsNear(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3, threshold: number, contact: THREE.Vector3) {
